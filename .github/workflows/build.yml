@@ -1,0 +1,26 @@
+name: Build port
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        run: |
+          unzip -q -o port.zip -d port
+          cd port
+          set -o pipefail
+          bash gradlew build --stacktrace 2>&1 | tee ../build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: port-result
+          path: |
+            port/build/libs/*.jar
+            build.log
