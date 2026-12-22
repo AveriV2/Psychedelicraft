@@ -1,0 +1,29 @@
+name: Remap Psychedelicraft to Mojang names
+on:
+  workflow_dispatch:
+jobs:
+  remap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Sollace/Psychedelicraft
+          ref: 1.8.9+1.21
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Remap Yarn names to Mojang names
+        run: |
+          set -o pipefail
+          ./gradlew migrateMappings --mappings "net.minecraft:mappings:1.21" --stacktrace 2>&1 | tee remap.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: psychedelicraft-mojmap
+          path: |
+            remappedSrc
+            src/main/resources
+            LICENSE
+            remap.log
